@@ -1001,7 +1001,7 @@
     grid-template-areas:
       "logo account menu"
       "nav nav nav";
-    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     min-height: 0;
     align-items: center;
     gap: 8px;
@@ -1010,6 +1010,7 @@
 
   .wordmark {
     grid-area: logo;
+    width: fit-content;
   }
 
   .site-logo {
@@ -1186,7 +1187,11 @@
       "logo menu"
       "account account"
       "nav nav";
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .mobile-nav-toggle {
+    justify-self: end;
   }
 
   .site-logo {
