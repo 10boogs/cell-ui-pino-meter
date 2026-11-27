@@ -231,11 +231,53 @@ function App() {
           className={isMobileNavOpen ? 'main-nav is-open' : 'main-nav'}
           aria-label="Main navigation"
         >
-          <a href={`${baseUrl}?category=movie`}>Movies</a>
-          <a href={`${baseUrl}?category=tv`}>TV Shows</a>
-          {profile?.is_admin && (
-            <a href={`${baseUrl}?admin=true`}>Command Center</a>
-          )}
+          <div className="main-nav-links">
+            <a href={`${baseUrl}?category=movie`}>Movies</a>
+            <a href={`${baseUrl}?category=tv`}>TV Shows</a>
+            {profile?.is_admin && (
+              <a href={`${baseUrl}?admin=true`}>Command Center</a>
+            )}
+          </div>
+          <div className="account-actions">
+            {authLoading ? (
+              <span className="account-status">Loading...</span>
+            ) : session ? (
+              <>
+                <span className="account-status">
+                  {profile?.display_name ?? session.user.email}
+                </span>
+                {profile && (
+                  <button
+                    className="header-button"
+                    type="button"
+                    onClick={() => setIsProfileOpen(true)}
+                  >
+                    Change name
+                  </button>
+                )}
+                <button
+                  className="header-button"
+                  type="button"
+                  onClick={handleSignOut}
+                >
+                  <FontAwesomeIcon
+                    icon={faRightFromBracket}
+                    aria-hidden="true"
+                  />
+                  Sign out
+                </button>
+              </>
+            ) : (
+              <button
+                className="header-button"
+                type="button"
+                onClick={() => setIsAuthOpen(true)}
+              >
+                <FontAwesomeIcon icon={faRightToBracket} aria-hidden="true" />
+                SIGN IN
+              </button>
+            )}
+          </div>
         </nav>
         <button
           className="mobile-nav-toggle"
@@ -253,43 +295,6 @@ function App() {
             <span />
           </span>
         </button>
-        <div className="account-actions">
-          {authLoading ? (
-            <span className="account-status">Loading...</span>
-          ) : session ? (
-            <>
-              <span className="account-status">
-                {profile?.display_name ?? session.user.email}
-              </span>
-              {profile && (
-                <button
-                  className="header-button"
-                  type="button"
-                  onClick={() => setIsProfileOpen(true)}
-                >
-                  Change name
-                </button>
-              )}
-              <button
-                className="header-button"
-                type="button"
-                onClick={handleSignOut}
-              >
-                <FontAwesomeIcon icon={faRightFromBracket} aria-hidden="true" />
-                Sign out
-              </button>
-            </>
-          ) : (
-            <button
-              className="header-button"
-              type="button"
-              onClick={() => setIsAuthOpen(true)}
-            >
-              <FontAwesomeIcon icon={faRightToBracket} aria-hidden="true" />
-              SIGN IN
-            </button>
-          )}
-        </div>
       </header>
 
       {(authError || signOutError) && (
@@ -398,9 +403,6 @@ function App() {
             )}
             <div className="section-heading">
               <div>
-                <p className="eyebrow">
-                  {pageCategory ? 'All reviews' : 'The latest'}
-                </p>
                 {pageCategory && (
                   <h2 id="reviews-title">
                     {pageCategory === 'movie' ? 'Movies' : 'TV Shows'}
