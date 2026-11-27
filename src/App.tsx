@@ -16,6 +16,8 @@ import { useAuth } from './hooks/useAuth'
 import type { Title } from './types'
 import './App.css'
 
+const baseUrl = import.meta.env.BASE_URL
+
 function App() {
   const [titles, setTitles] = useState<Title[]>([])
   const [isLoading, setIsLoading] = useState(true)
@@ -215,18 +217,20 @@ function App() {
   return (
     <main className="site-shell">
       <header className="site-header">
-        <a className="wordmark" href="/" aria-label="Pino Meter home">
+        <a className="wordmark" href={baseUrl} aria-label="Pino Meter home">
           <img
             className="site-logo"
-            src="/images/banner-logo.png"
+            src={`${baseUrl}images/banner-logo.png`}
             alt="Pino Meter: movies, TV, by the slice"
           />
         </a>
 
         <nav className="main-nav" aria-label="Main navigation">
-          <a href="/?category=movie">Movies</a>
-          <a href="/?category=tv">TV Shows</a>
-          {profile?.is_admin && <a href="/?admin=true">Command Center</a>}
+          <a href={`${baseUrl}?category=movie`}>Movies</a>
+          <a href={`${baseUrl}?category=tv`}>TV Shows</a>
+          {profile?.is_admin && (
+            <a href={`${baseUrl}?admin=true`}>Command Center</a>
+          )}
         </nav>
         <div className="account-actions">
           {authLoading ? (
@@ -275,7 +279,11 @@ function App() {
 
       {!pageCategory && !isAdminPage && !selectedTitle && (
         <section className="hero" id="about">
-          <img className="hero-logo" src="/images/primary-logo.png" alt="" />
+          <img
+            className="hero-logo"
+            src={`${baseUrl}images/primary-logo.png`}
+            alt=""
+          />
         </section>
       )}
 
@@ -362,7 +370,7 @@ function App() {
         ) : (
           <>
             {pageCategory && (
-              <a className="back-button" href="/">
+              <a className="back-button" href={baseUrl}>
                 <FontAwesomeIcon icon={faArrowLeft} aria-hidden="true" />
                 Back
               </a>
@@ -405,7 +413,10 @@ function App() {
                 >
                   <div className="section-heading">
                     <h2 id="movies-heading">Movies</h2>
-                    <a className="section-note" href="/?category=movie">
+                    <a
+                      className="section-note"
+                      href={`${baseUrl}?category=movie`}
+                    >
                       View All
                     </a>
                   </div>
@@ -418,7 +429,10 @@ function App() {
                 >
                   <div className="section-heading">
                     <h2 id="tv-shows-heading">TV Shows</h2>
-                    <a className="section-note" href="/?category=tv">
+                    <a
+                      className="section-note"
+                      href={`${baseUrl}?category=tv`}
+                    >
                       View All
                     </a>
                   </div>
