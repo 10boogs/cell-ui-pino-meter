@@ -111,6 +111,23 @@
   color: var(--accent);
 }
 
+.mobile-nav-toggle {
+  display: none;
+}
+
+.mobile-nav-toggle-icon {
+  display: grid;
+  gap: 5px;
+}
+
+.mobile-nav-toggle-icon span {
+  display: block;
+  width: 20px;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+}
+
 .hero {
   display: grid;
   min-height: 280px;
@@ -980,24 +997,64 @@
   }
 
   .site-header {
+    display: grid;
+    grid-template-areas:
+      "logo account menu"
+      "nav nav nav";
+    grid-template-columns: minmax(0, 1fr) auto auto;
     min-height: 0;
-    flex-wrap: wrap;
     align-items: center;
-    gap: 12px;
+    gap: 8px;
     padding: 12px 0 8px;
+  }
+
+  .wordmark {
+    grid-area: logo;
   }
 
   .site-logo {
     width: 130px;
   }
 
+  .account-actions {
+    grid-area: account;
+    margin-left: 0;
+  }
+
+  .mobile-nav-toggle {
+    display: grid;
+    grid-area: menu;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    place-items: center;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    background: transparent;
+    color: var(--accent);
+    cursor: pointer;
+  }
+
   .main-nav {
-    order: 1;
+    display: none;
+    grid-area: nav;
     width: 100%;
-    justify-content: space-between;
-    gap: 12px;
-    padding-top: 4px;
+    align-items: stretch;
+    flex-direction: column;
+    gap: 0;
+    padding-top: 6px;
     border-top: 1px solid var(--line);
+  }
+
+  .main-nav.is-open {
+    display: flex;
+  }
+
+  .main-nav a {
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    border-bottom: 1px solid var(--line);
   }
 
   .main-nav a,
@@ -1125,7 +1182,11 @@
   }
 
   .site-header {
-    gap: 8px;
+    grid-template-areas:
+      "logo menu"
+      "account account"
+      "nav nav";
+    grid-template-columns: minmax(0, 1fr) auto;
   }
 
   .site-logo {
@@ -1136,12 +1197,9 @@
     font-size: 12px;
   }
 
-  .main-nav {
-    gap: 6px;
-  }
-
   .account-actions {
     gap: 6px;
+    justify-content: flex-end;
   }
 
   .account-status {

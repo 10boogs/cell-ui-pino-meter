@@ -26,6 +26,7 @@ function App() {
   const [isAuthOpen, setIsAuthOpen] = useState(false)
   const [isProfileOpen, setIsProfileOpen] = useState(false)
   const [isEditorOpen, setIsEditorOpen] = useState(false)
+  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false)
   const [editingTitle, setEditingTitle] = useState<Title | undefined>()
   const [signOutError, setSignOutError] = useState<string | null>(null)
   const [deleteError, setDeleteError] = useState<string | null>(null)
@@ -225,13 +226,33 @@ function App() {
           />
         </a>
 
-        <nav className="main-nav" aria-label="Main navigation">
+        <nav
+          id="primary-navigation"
+          className={isMobileNavOpen ? 'main-nav is-open' : 'main-nav'}
+          aria-label="Main navigation"
+        >
           <a href={`${baseUrl}?category=movie`}>Movies</a>
           <a href={`${baseUrl}?category=tv`}>TV Shows</a>
           {profile?.is_admin && (
             <a href={`${baseUrl}?admin=true`}>Command Center</a>
           )}
         </nav>
+        <button
+          className="mobile-nav-toggle"
+          type="button"
+          aria-label={
+            isMobileNavOpen ? 'Close navigation menu' : 'Open navigation menu'
+          }
+          aria-expanded={isMobileNavOpen}
+          aria-controls="primary-navigation"
+          onClick={() => setIsMobileNavOpen((isOpen) => !isOpen)}
+        >
+          <span className="mobile-nav-toggle-icon" aria-hidden="true">
+            <span />
+            <span />
+            <span />
+          </span>
+        </button>
         <div className="account-actions">
           {authLoading ? (
             <span className="account-status">Loading...</span>
