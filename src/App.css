@@ -1186,10 +1186,9 @@
 
   .site-header {
     grid-template-areas:
-      "logo menu"
-      "account account"
-      "nav nav";
-    grid-template-columns: auto minmax(0, 1fr);
+      "logo account menu"
+      "nav nav nav";
+    grid-template-columns: auto minmax(0, 1fr) auto;
   }
 
   .mobile-nav-toggle {
