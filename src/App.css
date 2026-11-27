@@ -980,8 +980,11 @@
   }
 
   .site-header {
-    min-height: 82px;
+    min-height: 0;
+    flex-wrap: wrap;
+    align-items: center;
     gap: 12px;
+    padding: 12px 0 8px;
   }
 
   .site-logo {
@@ -989,16 +992,91 @@
   }
 
   .main-nav {
-    gap: 18px;
+    order: 1;
+    width: 100%;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 4px;
+    border-top: 1px solid var(--line);
+  }
+
+  .main-nav a,
+  .header-button,
+  .back-button,
+  .title-open,
+  .title-category .section-note,
+  .form-submit,
+  .text-button {
+    min-height: 44px;
+  }
+
+  .main-nav a,
+  .title-open,
+  .title-category .section-note,
+  .text-button {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .header-button {
+    padding: 8px 10px;
   }
 
   .hero {
-    margin-top: 18px;
+    min-height: 220px;
+    margin-top: 0;
   }
 
   .comment-form-footer {
     align-items: stretch;
     flex-direction: column;
+  }
+
+  .comment-form-heading,
+  .editor-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .editor-row {
+    grid-template-columns: 1fr;
+  }
+
+  .editor-heading > button {
+    align-self: flex-end;
+  }
+
+  .editor-form input,
+  .editor-form select,
+  .editor-form textarea,
+  .auth-form input,
+  .comment-form input,
+  .comment-form textarea,
+  .community-review-field textarea {
+    font-size: 16px;
+  }
+
+  .auth-dialog {
+    padding: 24px;
+  }
+
+  .community-review-dialog.auth-dialog {
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px);
+  }
+
+  .dialog-backdrop {
+    padding: 12px;
+  }
+
+  .detail-heading h2 {
+    overflow-wrap: anywhere;
+  }
+
+  .detail-poster {
+    width: 96px;
+    max-height: 140px;
   }
 
   .community-heading {
@@ -1010,6 +1088,15 @@
     text-align: left;
   }
 
+  .title-review,
+  .comment-card > p {
+    font-size: 14px;
+  }
+
+  .detail-loading {
+    font-size: 14px;
+  }
+
   .community-average span {
     display: inline;
   }
@@ -1019,12 +1106,16 @@
     gap: 14px;
   }
 
+  .title-card-content {
+    padding: 16px;
+  }
+
   .reviews-section {
-    padding: 34px 0 52px;
+    padding: 26px 0 40px;
   }
 }
 
-@media (max-width: 420px) {
+@media (max-width: 480px) {
   .site-shell {
     padding: 0 16px;
   }
@@ -1038,15 +1129,19 @@
   }
 
   .site-logo {
-    width: 104px;
+    width: 112px;
   }
 
   .main-nav a {
     font-size: 12px;
   }
 
+  .main-nav {
+    gap: 6px;
+  }
+
   .account-actions {
-    gap: 7px;
+    gap: 6px;
   }
 
   .account-status {
@@ -1088,12 +1183,73 @@
     grid-template-columns: 1fr;
   }
 
+  .title-card-content {
+    padding: 14px;
+  }
+
+  .title-card h3 {
+    font-size: 22px;
+  }
+
+  .hero {
+    min-height: 170px;
+  }
+
+  .reviews-section {
+    padding: 22px 0 32px;
+  }
+
+  .title-category + .title-category {
+    margin-top: 30px;
+  }
+
   .detail-heading {
+    align-items: flex-start;
     gap: 12px;
   }
 
+  .detail-heading h2 {
+    font-size: clamp(28px, 8vw, 36px);
+  }
+
   .detail-poster {
-    width: 82px;
+    width: 76px;
+    max-height: 116px;
+  }
+
+  .pino-review {
+    padding: 16px;
+  }
+
+  .pino-rating {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .community-review-heading-actions {
+    flex-wrap: wrap;
+  }
+
+  .community-review-dialog-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .community-review-dialog-actions button {
+    width: 100%;
+  }
+
+  .community-reviews,
+  .comments-section {
+    margin-top: 32px;
+  }
+
+  .comment-meta {
+    flex-wrap: wrap;
+  }
+
+  .comment-list .comment-list {
+    padding-left: 12px;
   }
 
   .community-panel,
