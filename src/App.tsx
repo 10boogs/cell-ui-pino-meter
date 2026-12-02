@@ -206,7 +206,7 @@ function App() {
                 type="button"
                 onClick={() => setSelectedTitle(title)}
               >
-                Read review &amp; comments
+                Read full review
               </button>
             </div>
           </article>

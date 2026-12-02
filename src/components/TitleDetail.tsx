@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faArrowLeft } from '@fortawesome/free-solid-svg-icons'
+import { faArrowLeft, faCrown } from '@fortawesome/free-solid-svg-icons'
 import type { Session } from '@supabase/supabase-js'
 import { getSupabaseClient } from '../lib/supabase'
 import type { ReviewComment, Title, UserProfile } from '../types'
@@ -12,7 +12,7 @@ type RatingRecord = {
   rating: number
   review: string | null
   created_at: string
-  profiles: { display_name: string } | null
+  profiles: { display_name: string; is_admin: boolean } | null
 }
 
 type TitleDetailProps = {
@@ -25,6 +25,8 @@ type TitleDetailProps = {
   onSignIn: () => void
   onEditTitle: () => void
 }
+
+const pinoReviewId = 'pino'
 
 function getErrorMessage(error: unknown) {
   return error instanceof Error ? error.message : 'Something went wrong.'
@@ -46,6 +48,7 @@ function TitleDetail({
   const [reviewDraft, setReviewDraft] = useState('')
   const [guestName, setGuestName] = useState('')
   const [commentBody, setCommentBody] = useState('')
+  const [replyReviewId, setReplyReviewId] = useState<string | null>(null)
   const [replyTarget, setReplyTarget] = useState<ReviewComment | null>(null)
   const [isReviewDialogOpen, setIsReviewDialogOpen] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
@@ -63,14 +66,16 @@ function TitleDetail({
       const [ratingResult, commentResult] = await Promise.all([
         supabase
           .from('title_ratings')
-          .select('user_id,rating,review,created_at,profiles(display_name)')
+          .select(
+            'user_id,rating,review,created_at,profiles(display_name,is_admin)',
+          )
           .eq('title_id', title.id)
           .order('created_at', { ascending: false })
           .returns<RatingRecord[]>(),
         supabase
           .from('comments')
           .select(
-            'id,title_id,parent_comment_id,user_id,display_name,body,created_at',
+            'id,title_id,review_user_id,parent_comment_id,user_id,display_name,body,created_at,profiles(is_admin)',
           )
           .eq('title_id', title.id)
           .order('created_at', { ascending: true })
@@ -194,6 +199,15 @@ function TitleDetail({
     event.preventDefault()
     setCommentError(null)
 
+    if (!replyReviewId) {
+      setCommentError('Choose a review to reply to.')
+      return
+    }
+    if (!commentBody.trim()) {
+      setCommentError('Write a reply before posting.')
+      return
+    }
+
     const name = session ? profile?.display_name : guestName.trim()
     if (!name) {
       setCommentError(
@@ -210,6 +224,8 @@ function TitleDetail({
         .from('comments')
         .insert({
           title_id: title.id,
+          review_user_id:
+            replyReviewId === pinoReviewId ? null : replyReviewId,
           parent_comment_id: replyTarget?.id ?? null,
           user_id: session?.user.id ?? null,
           display_name: name,
@@ -221,6 +237,7 @@ function TitleDetail({
       }
 
       setCommentBody('')
+      setReplyReviewId(null)
       setReplyTarget(null)
       await loadDetail()
     } catch (error) {
@@ -230,16 +247,16 @@ function TitleDetail({
     }
   }
 
-  const commentsByParent = new Map<string | null, ReviewComment[]>()
-  for (const comment of comments) {
-    const parentId = comment.parent_comment_id
-    const siblings = commentsByParent.get(parentId) ?? []
-    siblings.push(comment)
-    commentsByParent.set(parentId, siblings)
-  }
-
-  function renderCommentTree(parentId: string | null, depth = 0) {
-    const children = commentsByParent.get(parentId) ?? []
+  function renderCommentTree(
+    reviewUserId: string | null,
+    parentId: string | null = null,
+    depth = 0,
+  ) {
+    const children = comments.filter(
+      (comment) =>
+        comment.review_user_id === reviewUserId &&
+        comment.parent_comment_id === parentId,
+    )
     if (children.length === 0) {
       return null
     }
@@ -253,27 +270,113 @@ function TitleDetail({
               style={{ marginLeft: `${Math.min(depth, 4) * 14}px` }}
             >
               <div className="comment-meta">
-                <strong>{comment.display_name}</strong>
+                <strong>
+                  {comment.display_name}
+                  {comment.profiles?.is_admin && (
+                    <FontAwesomeIcon
+                      className="admin-crown"
+                      icon={faCrown}
+                      aria-label="Admin"
+                    />
+                  )}
+                </strong>
                 <time dateTime={comment.created_at}>
                   {new Date(comment.created_at).toLocaleDateString()}
                 </time>
               </div>
               <p>{comment.body}</p>
               <button
-                className="text-button"
+                className="text-button reply-button"
                 type="button"
                 onClick={() => {
+                  setReplyReviewId(reviewUserId ?? pinoReviewId)
                   setReplyTarget(comment)
                   setCommentError(null)
                 }}
               >
                 Reply
               </button>
+              {renderCommentTree(reviewUserId, comment.id, depth + 1)}
             </article>
-            {renderCommentTree(comment.id, depth + 1)}
           </li>
         ))}
       </ol>
+    )
+  }
+
+  function renderReplyForm(review: RatingRecord | null) {
+    return (
+      <form className="comment-form" onSubmit={handleCommentSubmit}>
+        <div className="comment-form-heading">
+          <h4>
+            {replyTarget
+              ? `Reply to ${replyTarget.display_name}`
+              : review
+                ? `Reply to ${review.profiles?.display_name ?? 'this review'}`
+                : "Reply to Pino's take"}
+          </h4>
+          <button
+            className="text-button"
+            type="button"
+            onClick={() => {
+              setReplyReviewId(null)
+              setReplyTarget(null)
+              setCommentError(null)
+            }}
+          >
+            Cancel
+          </button>
+        </div>
+        {session ? (
+          <p className="comment-as">
+            Replying as {profile?.display_name ?? 'your account'}
+          </p>
+        ) : (
+          <label>
+            Display name
+            <input
+              autoComplete="nickname"
+              maxLength={50}
+              required
+              value={guestName}
+              onChange={(event) => setGuestName(event.target.value)}
+            />
+          </label>
+        )}
+        <label>
+          Your reply
+          <textarea
+            required
+            rows={3}
+            value={commentBody}
+            onChange={(event) => {
+              setCommentBody(event.target.value)
+              setCommentError(null)
+            }}
+          />
+        </label>
+        <div className="comment-form-footer">
+          <p>
+            Replies appear right away. Sign-in is needed to leave a rating or
+            review.
+          </p>
+          <button
+            className="form-submit"
+            type="submit"
+            disabled={
+              isSavingComment ||
+              (session !== null && (profileLoading || profile === null))
+            }
+          >
+            {isSavingComment ? 'Posting...' : 'Post reply'}
+          </button>
+        </div>
+        {commentError && (
+          <p className="form-message form-error" role="alert">
+            {commentError}
+          </p>
+        )}
+      </form>
     )
   }
 
@@ -286,9 +389,6 @@ function TitleDetail({
 
       <div className="detail-heading">
         <div>
-          <p className="eyebrow">
-            {title.type === 'tv' ? 'Pino reviews this show' : 'Pino reviews this movie'}
-          </p>
           <h2>{title.title}</h2>
           <p className="detail-meta">
             {title.year} <span aria-hidden="true">/</span>{' '}
@@ -315,11 +415,31 @@ function TitleDetail({
 
       <section className="pino-review" aria-labelledby="pino-review-title">
         <div className="pino-rating">
-          <span>Pino Meter</span>
+          <span className="pino-meter-label">Pino Meter</span>
           <PizzaRating rating={Number(title.rating)} />
         </div>
-        <h3 id="pino-review-title">Pino&apos;s take</h3>
+        <h3 id="pino-review-title">
+          Pino&apos;s take
+          <FontAwesomeIcon
+            className="admin-crown"
+            icon={faCrown}
+            aria-label="Admin"
+          />
+        </h3>
         <p>{title.review}</p>
+        <button
+          className="text-button reply-button"
+          type="button"
+          onClick={() => {
+            setReplyReviewId(pinoReviewId)
+            setReplyTarget(null)
+            setCommentError(null)
+          }}
+        >
+          Reply
+        </button>
+        {renderCommentTree(null)}
+        {replyReviewId === pinoReviewId && renderReplyForm(null)}
       </section>
 
       <section className="community-panel" aria-labelledby="community-title">
@@ -355,10 +475,6 @@ function TitleDetail({
             <h3 id="community-reviews-title">Community reviews</h3>
           </div>
           <div className="community-review-heading-actions">
-            <span className="section-note">
-              {communityReviews.length}{' '}
-              {communityReviews.length === 1 ? 'review' : 'reviews'}
-            </span>
             {session ? (
               !hasOwnReview && (
                 <button
@@ -402,6 +518,13 @@ function TitleDetail({
                       <strong>
                         {review.profiles?.display_name ?? 'Community member'}
                       </strong>
+                      {review.profiles?.is_admin && (
+                        <FontAwesomeIcon
+                          className="admin-crown"
+                          icon={faCrown}
+                          aria-label="Admin"
+                        />
+                      )}
                       {session && review.user_id === userId && (
                         <button
                           className="text-button"
@@ -415,6 +538,20 @@ function TitleDetail({
                     <PizzaRating rating={Number(review.rating)} />
                   </div>
                   <p>{review.review}</p>
+                  <button
+                    className="text-button reply-button"
+                    type="button"
+                    onClick={() => {
+                      setReplyReviewId(review.user_id)
+                      setReplyTarget(null)
+                      setCommentError(null)
+                    }}
+                  >
+                    Reply
+                  </button>
+                  {renderCommentTree(review.user_id)}
+                  {replyReviewId === review.user_id &&
+                    renderReplyForm(review)}
                 </article>
               </li>
             ))}
@@ -512,87 +649,6 @@ function TitleDetail({
         </div>
       )}
 
-      <section className="comments-section" aria-labelledby="comments-title">
-        <div className="community-heading">
-          <div>
-            <h3 id="comments-title">Comments &amp; replies</h3>
-          </div>
-          <span className="section-note">
-            {comments.length} {comments.length === 1 ? 'comment' : 'comments'}
-          </span>
-        </div>
-
-        {isLoading ? (
-          <p className="detail-loading" aria-live="polite">
-            Loading ratings and comments...
-          </p>
-        ) : comments.length > 0 ? (
-          renderCommentTree(null)
-        ) : (
-          <p className="detail-loading">No comments yet. Start the conversation.</p>
-        )}
-
-        <form className="comment-form" onSubmit={handleCommentSubmit}>
-          <div className="comment-form-heading">
-            <h4>{replyTarget ? `Reply to ${replyTarget.display_name}` : 'Add a comment'}</h4>
-            {replyTarget && (
-              <button
-                className="text-button"
-                type="button"
-                onClick={() => setReplyTarget(null)}
-              >
-                Cancel reply
-              </button>
-            )}
-          </div>
-          {session ? (
-            <p className="comment-as">
-              Commenting as {profile?.display_name ?? 'your account'}
-            </p>
-          ) : (
-            <label>
-              Display name
-              <input
-                autoComplete="nickname"
-                maxLength={50}
-                required
-                value={guestName}
-                onChange={(event) => setGuestName(event.target.value)}
-              />
-            </label>
-          )}
-          <label>
-            Your comment
-            <textarea
-              required
-              rows={4}
-              value={commentBody}
-              onChange={(event) => setCommentBody(event.target.value)}
-            />
-          </label>
-          <div className="comment-form-footer">
-            <p>
-              Comments appear right away. Sign-in is needed to leave a rating or
-              review.
-            </p>
-            <button
-              className="form-submit"
-              type="submit"
-              disabled={
-                isSavingComment ||
-                (session !== null && (profileLoading || profile === null))
-              }
-            >
-              {isSavingComment ? 'Posting...' : 'Post comment'}
-            </button>
-          </div>
-          {commentError && (
-            <p className="form-message form-error" role="alert">
-              {commentError}
-            </p>
-          )}
-        </form>
-      </section>
     </article>
   )
 }

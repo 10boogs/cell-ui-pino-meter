@@ -308,7 +308,7 @@
 
 .title-poster {
   display: grid;
-  aspect-ratio: 1.55;
+  aspect-ratio: 2 / 3;
   place-items: center;
   overflow: hidden;
   border-bottom: 1px solid var(--line);
@@ -413,8 +413,13 @@
   text-underline-offset: 3px;
 }
 
+.reply-button {
+  text-decoration: none;
+}
+
 .title-open {
   margin-top: 16px;
+  text-decoration: none;
 }
 
 .title-detail {
@@ -593,7 +598,7 @@
   justify-content: space-between;
   gap: 16px;
   color: var(--ink);
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .pino-rating strong {
@@ -654,7 +659,6 @@
 
 .community-average .community-rating-count {
   display: block;
-  margin-top: 3px;
   color: var(--ink);
   font-size: 11px;
   font-weight: 500;
@@ -753,6 +757,10 @@
   margin-top: 44px;
 }
 
+.community-reviews > .community-heading {
+  margin-bottom: 20px;
+}
+
 .community-review-list {
   display: grid;
   gap: 12px;
@@ -785,7 +793,13 @@
 }
 
 .community-review-author strong {
-  font-size: inherit;
+  font-size: 16px;
+}
+
+.admin-crown {
+  margin-left: 6px;
+  color: #d3a021;
+  font-size: 0.85em;
 }
 
 .community-review-dialog-actions {
@@ -812,16 +826,21 @@
   list-style: none;
 }
 
+.pino-review > .comment-list {
+  margin-top: 14px;
+}
+
 .comment-item {
   min-width: 0;
 }
 
 .comment-card {
-  padding: 15px 17px;
-  border: 1px solid #d7bd91;
-  border-left: 4px solid var(--accent-dark);
-  border-radius: 2px;
-  background: #fff1d2;
+  min-width: 0;
+  padding: 8px 0 8px 12px;
+  border: 0;
+  border-left: 2px solid var(--line);
+  border-radius: 0;
+  box-shadow: none;
 }
 
 .comment-meta {
@@ -830,6 +849,10 @@
   gap: 12px;
   color: var(--ink);
   font-size: 12px;
+}
+
+.comment-meta strong {
+  font-size: 15px;
 }
 
 .comment-meta time {
@@ -1184,6 +1207,10 @@
     text-align: left;
   }
 
+  .community-average .community-rating-count {
+    text-align: center;
+  }
+
   .title-review,
   .comment-card > p {
     font-size: 14px;
@@ -1347,11 +1374,8 @@
     padding: 18px;
   }
 
-  .comment-card {
-    padding: 12px;
-  }
-
   .site-footer {
+    align-items: center;
     flex-direction: column;
     gap: 6px;
   }

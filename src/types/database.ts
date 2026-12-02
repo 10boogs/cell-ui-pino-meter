@@ -140,6 +140,7 @@ export type Database = {
         Row: {
           id: string
           title_id: string
+          review_user_id: string | null
           parent_comment_id: string | null
           user_id: string | null
           display_name: string
@@ -149,6 +150,7 @@ export type Database = {
         Insert: {
           id?: string
           title_id: string
+          review_user_id?: string | null
           parent_comment_id?: string | null
           user_id?: string | null
           display_name: string
@@ -172,11 +174,18 @@ export type Database = {
             referencedColumns: ['id']
           },
           {
-            foreignKeyName: 'comments_parent_same_title_fkey'
-            columns: ['parent_comment_id', 'title_id']
+            foreignKeyName: 'comments_review_title_fkey'
+            columns: ['title_id', 'review_user_id']
+            isOneToOne: false
+            referencedRelation: 'title_ratings'
+            referencedColumns: ['title_id', 'user_id']
+          },
+          {
+            foreignKeyName: 'comments_parent_same_review_fkey'
+            columns: ['parent_comment_id', 'title_id', 'review_user_id']
             isOneToOne: false
             referencedRelation: 'comments'
-            referencedColumns: ['id', 'title_id']
+            referencedColumns: ['id', 'title_id', 'review_user_id']
           },
         ]
       }

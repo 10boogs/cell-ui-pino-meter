@@ -24,7 +24,7 @@ function PizzaRating({ rating }: PizzaRatingProps) {
     <span className="pizza-rating">
       <svg viewBox="0 0 32 32" aria-hidden="true">
         <circle cx="16" cy="16" r="14" fill="var(--line)" />
-        <circle cx="16" cy="16" r="12" fill="var(--accent-soft)" />
+        <circle cx="16" cy="16" r="12" fill="var(--cream)" />
         {indexes.map((index) => {
           const amount = Math.max(0, Math.min(1, safeRating - index))
           return amount > 0 ? (
